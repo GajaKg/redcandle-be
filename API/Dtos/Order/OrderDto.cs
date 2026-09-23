@@ -1,5 +1,5 @@
 using API.Dtos.OrderProductDto;
-using API.Models;
+using API.Entities;
 
 namespace API.Dtos.Order
 {

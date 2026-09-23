@@ -3,7 +3,7 @@ using API.Data;
 using API.Dtos.Order;
 using API.Interfaces;
 using API.Mappers;
-using API.Models;
+using API.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Repository

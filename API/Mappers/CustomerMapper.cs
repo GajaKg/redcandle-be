@@ -1,7 +1,7 @@
 using API.Dtos.Customer;
 using API.Dtos.Order;
 using API.Helpers;
-using API.Models;
+using API.Entities;
 
 namespace API.Mappers
 {

@@ -1,7 +1,7 @@
 using API.Data;
 using API.Dtos.Category;
 using API.Interfaces;
-using API.Models;
+using API.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Repository

@@ -1,15 +1,27 @@
 using API.Data;
 using API.Interfaces;
 using API.Repository;
+using API.Services.CustomerService;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.OpenApi.Models;
+using Microsoft.Extensions.Http.Resilience;
+using Polly;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddDbContext<ApplicationDBContext>(options =>
     options.UseNpgsql(
-        builder.Configuration.GetConnectionString("WebApiDatabase")
+        builder.Configuration.GetConnectionString("WebApiDatabase"),
+        npgsqlOptions =>
+        {
+            npgsqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 3,
+                maxRetryDelay: TimeSpan.FromSeconds(2),
+                errorCodesToAdd: null);
+        }
     )
+        .EnableDetailedErrors()
+        .EnableSensitiveDataLogging()
 );
 
 // Add CORS policy
@@ -27,12 +39,14 @@ builder.Services.AddCors(options =>
 
 
 
+
 builder.Services.AddOpenApi();
 builder.Services.AddControllers();
-builder.Services.AddSwaggerGen(option =>
-{
-    option.SwaggerDoc("v1", new OpenApiInfo { Title = "redcandle API", Version = "v1" });
-});
+// builder.Services.AddSwaggerGen(option =>
+// {
+//     option.SwaggerDoc("v1", new OpenApiInfo { Title = "redcandle API", Version = "v1" });
+// });
+builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
@@ -44,8 +58,16 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    // app.UseSwagger();
+    // app.UseSwaggerUI();
+    app.MapScalarApiReference(options =>
+    {
+        options.WithTitle("redcadle")
+            .WithTheme(ScalarTheme.Moon)
+            .WithDefaultHttpClient(
+                ScalarTarget.CSharp,
+                ScalarClient.HttpClient);
+    });
 }
 
 app.UseHttpsRedirection();
@@ -69,5 +91,4 @@ catch (Exception ex)
     logger.LogError(ex, "An error occurred during migration.");
 }
 
-app.Run();
 app.Run();

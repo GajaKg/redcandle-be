@@ -1,5 +1,5 @@
 using API.Dtos.Product;
-using API.Models;
+using API.Entities;
 
 namespace API.Mappers
 {

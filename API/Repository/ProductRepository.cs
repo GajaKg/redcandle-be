@@ -2,7 +2,7 @@ using API.Data;
 using API.Dtos.Product;
 using API.Interfaces;
 using API.Mappers;
-using API.Models;
+using API.Entities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 

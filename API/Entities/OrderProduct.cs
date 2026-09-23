@@ -1,12 +1,13 @@
-namespace API.Models
+namespace API.Entities
 {
-    public class Production
+    public class OrderProduct
     {
         public int Id { get; set; }
+        public int OrderId { get; set; }
         public int ProductId { get; set; }
-        public DateOnly ProductionDate { get; set; }
         public int Quantity { get; set; }
 
+        public Order Order { get; set; } = null!;
         public Product Product { get; set; } = null!;
     }
 }

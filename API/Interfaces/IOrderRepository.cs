@@ -1,5 +1,5 @@
 using API.Dtos.Order;
-using API.Models;
+using API.Entities;
 
 namespace API.Interfaces
 {

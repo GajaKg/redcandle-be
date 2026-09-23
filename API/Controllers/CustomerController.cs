@@ -2,24 +2,27 @@ using API.Dtos.Customer;
 using API.Helpers;
 using API.Interfaces;
 using API.Mappers;
+using API.Services.CustomerService;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
 {
     [Route("api/customers")]
     [ApiController]
-    public class CustomerController : ControllerBase
+    public class CustomerController : ApiControllerBase
     {
         private readonly ICustomerRepository _customerRepository;
-        public CustomerController(ICustomerRepository customerRepository)
+        private readonly ICustomerService _customerService;
+        public CustomerController(ICustomerRepository customerRepository, ICustomerService customerService)
         {
             _customerRepository = customerRepository;
+            _customerService = customerService;
         }
 
         [HttpGet]
         public async Task<IActionResult> GetAll([FromQuery] OrderByParams orderByParams)
         {
-            var customers = await _customerRepository.GetAllAsync(orderByParams);
+            var customers = await _customerService.GetAllAsync(orderByParams);
             // var customersDto = customers.Select(s => s.ToCustomerDto());
 
             // return Ok(customersDto);
@@ -48,12 +51,15 @@ namespace API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] CustomerPostDto customerPostDto)
+        public async Task<IActionResult> Create([FromBody] CustomerPostDto customerPostDto, CancellationToken cancellationToken)
         {
-            var customerModel = customerPostDto.ToCustomerFromPostDto();
-            var customer = await _customerRepository.CreateAsync(customerModel);
+            var result = await _customerService.CreateAsync(customerPostDto, cancellationToken);
+            if (!result.IsSuccess)
+            {
+                return HandleError(result);
+            }
 
-            return CreatedAtAction(nameof(GetById), new { Id = customerModel.Id }, customerModel.ToCustomerDto());
+            return CreatedAtAction(nameof(GetById), new { Id = result.Value?.Id }, result.Value);
         }
 
         [HttpPut]

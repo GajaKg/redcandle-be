@@ -1,7 +1,7 @@
 using API.Dtos.Category;
 using API.Interfaces;
 using API.Mappers;
-using API.Models;
+using API.Entities;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers

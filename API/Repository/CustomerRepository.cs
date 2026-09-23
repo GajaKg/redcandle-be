@@ -4,7 +4,7 @@ using API.Dtos.Order;
 using API.Helpers;
 using API.Interfaces;
 using API.Mappers;
-using API.Models;
+using API.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Repository
@@ -29,10 +29,11 @@ namespace API.Repository
             return await PagedList<CustomerDto>.CreateAsync(source, orderByParams.CurrentPage, orderByParams.PageSize);
         }
 
-        public async Task<Customer> CreateAsync(Customer customer)
+        public async Task<Customer?> CreateAsync(Customer customer)
         {
             await _context.Customers.AddAsync(customer);
             await _context.SaveChangesAsync();
+
             return customer;
         }
 
@@ -129,5 +130,12 @@ namespace API.Repository
         {
             return await _context.Customers.AnyAsync(c => c.Id == id);
         }
+
+        public async Task<bool> CustomerNameExist(string name, CancellationToken cancellationToken)
+        {
+            return await _context.Customers
+                .AnyAsync(c => EF.Functions.ILike(c.Name, name), cancellationToken);
+        }
     }
 }
+
