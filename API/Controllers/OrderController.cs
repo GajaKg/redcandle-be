@@ -77,5 +77,19 @@ namespace API.Controllers
                 new { id = result.Value!.Id },
                 result.Value);
         }
+
+        [HttpDelete]
+        [Route("{id}")]
+        public async Task<ActionResult> Delete([FromRoute] int id, CancellationToken cancellationToken)
+        {
+            var result = await _orderService.DeleteAsync(id, cancellationToken);
+
+            if (!result.IsSuccess)
+            {
+                return HandleError(result);
+            }
+
+            return Ok(result.Value);
+        }
     }
 }
