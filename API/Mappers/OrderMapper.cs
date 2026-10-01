@@ -26,6 +26,7 @@ namespace API.Mappers
             };
         }
 
+        //intended for EF Core projection.
         public static Expression<Func<Order, OrderDto>> ToOrderDtoV2 =
         order => new OrderDto
         {
@@ -51,7 +52,7 @@ namespace API.Mappers
             {
                 CustomerId = orderPostDto.CustomerId,
                 Paid = orderPostDto.Paid,
-                Date = orderPostDto.Date,
+                // Date = orderPostDto.Date.UtcDateTime,
                 Delivered = orderPostDto.Delivered,
                 Note = orderPostDto.Note,
                 // OrderProducts = orderPostDto.Products.Select(p => p.FromProductPostDtoToProduct()).ToList()
@@ -60,6 +61,45 @@ namespace API.Mappers
                     Quantity = p.Quantity,
                     ProductId = p.ProductId,
                 }).ToList()
+            };
+        }
+
+        public static Order ToOrderFromUpdateOrderDto(this OrderUpdateDto orderUpdateDto)
+        {
+            return new Order
+            {
+                Paid = orderUpdateDto.Paid,
+                Date = orderUpdateDto.Date,
+                Delivered = orderUpdateDto.Delivered,
+                Note = orderUpdateDto.Note,
+                DateDelivery = orderUpdateDto.DateDelivery,
+                // OrderProducts = orderPostDto.Products.Select(p => p.FromProductPostDtoToProduct()).ToList()
+                // OrderProducts = orderPostDto.OrderProducts.Select(p => new OrderProduct
+                // {
+                //     Quantity = p.Quantity,
+                //     ProductId = p.ProductId,
+                // })
+            };
+        }
+
+        public static Order ToOrderFromPostDto(this OrderPostDto dto)
+        {
+            return new Order
+            {
+                CustomerId = dto.CustomerId,
+                // Date = dto.Date.UtcDateTime,
+                DateDelivery = dto.DateDelivery?.UtcDateTime,
+                Delivered = dto.Delivered,
+                Paid = dto.Paid,
+                Note = dto.Note,
+
+                OrderProducts = dto.OrderProducts
+                    .Select(op => new OrderProduct
+                    {
+                        ProductId = op.ProductId,
+                        Quantity = op.Quantity
+                    })
+                    .ToList()
             };
         }
     }

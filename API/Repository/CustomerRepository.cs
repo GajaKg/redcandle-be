@@ -126,12 +126,12 @@ namespace API.Repository
             return customer;
         }
 
-        public async Task<bool> CustomerExist(int id)
+        public async Task<bool> CustomerExistsAsync(int id, CancellationToken cancellationToken)
         {
-            return await _context.Customers.AnyAsync(c => c.Id == id);
+            return await _context.Customers.AnyAsync(c => c.Id == id, cancellationToken: cancellationToken);
         }
 
-        public async Task<bool> CustomerNameExist(string name, CancellationToken cancellationToken)
+        public async Task<bool> CustomerNameExistsAsync(string name, CancellationToken cancellationToken)
         {
             return await _context.Customers
                 .AnyAsync(c => EF.Functions.ILike(c.Name, name), cancellationToken);

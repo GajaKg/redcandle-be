@@ -22,7 +22,7 @@ namespace API.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("API.Models.Category", b =>
+            modelBuilder.Entity("API.Entities.Category", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -39,7 +39,7 @@ namespace API.Migrations
                     b.ToTable("Categories");
                 });
 
-            modelBuilder.Entity("API.Models.Customer", b =>
+            modelBuilder.Entity("API.Entities.Customer", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -70,7 +70,7 @@ namespace API.Migrations
                     b.ToTable("Customers");
                 });
 
-            modelBuilder.Entity("API.Models.Order", b =>
+            modelBuilder.Entity("API.Entities.Order", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -103,7 +103,7 @@ namespace API.Migrations
                     b.ToTable("Orders");
                 });
 
-            modelBuilder.Entity("API.Models.OrderProduct", b =>
+            modelBuilder.Entity("API.Entities.OrderProduct", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -129,7 +129,7 @@ namespace API.Migrations
                     b.ToTable("OrderProducts");
                 });
 
-            modelBuilder.Entity("API.Models.Product", b =>
+            modelBuilder.Entity("API.Entities.Product", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -160,7 +160,7 @@ namespace API.Migrations
                     b.ToTable("Products");
                 });
 
-            modelBuilder.Entity("API.Models.Production", b =>
+            modelBuilder.Entity("API.Entities.Production", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -184,26 +184,26 @@ namespace API.Migrations
                     b.ToTable("Production");
                 });
 
-            modelBuilder.Entity("API.Models.Order", b =>
+            modelBuilder.Entity("API.Entities.Order", b =>
                 {
-                    b.HasOne("API.Models.Customer", "Customer")
+                    b.HasOne("API.Entities.Customer", "Customer")
                         .WithMany("Orders")
                         .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Customer");
                 });
 
-            modelBuilder.Entity("API.Models.OrderProduct", b =>
+            modelBuilder.Entity("API.Entities.OrderProduct", b =>
                 {
-                    b.HasOne("API.Models.Order", "Order")
+                    b.HasOne("API.Entities.Order", "Order")
                         .WithMany("OrderProducts")
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("API.Models.Product", "Product")
+                    b.HasOne("API.Entities.Product", "Product")
                         .WithMany("OrderProducts")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -214,9 +214,9 @@ namespace API.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("API.Models.Product", b =>
+            modelBuilder.Entity("API.Entities.Product", b =>
                 {
-                    b.HasOne("API.Models.Category", "Category")
+                    b.HasOne("API.Entities.Category", "Category")
                         .WithMany("Products")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -225,9 +225,9 @@ namespace API.Migrations
                     b.Navigation("Category");
                 });
 
-            modelBuilder.Entity("API.Models.Production", b =>
+            modelBuilder.Entity("API.Entities.Production", b =>
                 {
-                    b.HasOne("API.Models.Product", "Product")
+                    b.HasOne("API.Entities.Product", "Product")
                         .WithMany("Productions")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -236,22 +236,22 @@ namespace API.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("API.Models.Category", b =>
+            modelBuilder.Entity("API.Entities.Category", b =>
                 {
                     b.Navigation("Products");
                 });
 
-            modelBuilder.Entity("API.Models.Customer", b =>
+            modelBuilder.Entity("API.Entities.Customer", b =>
                 {
                     b.Navigation("Orders");
                 });
 
-            modelBuilder.Entity("API.Models.Order", b =>
+            modelBuilder.Entity("API.Entities.Order", b =>
                 {
                     b.Navigation("OrderProducts");
                 });
 
-            modelBuilder.Entity("API.Models.Product", b =>
+            modelBuilder.Entity("API.Entities.Product", b =>
                 {
                     b.Navigation("OrderProducts");
 

@@ -1,3 +1,4 @@
+using API.Dtos.Customer;
 using API.Dtos.OrderProductDto;
 using API.Entities;
 
@@ -11,6 +12,7 @@ namespace API.Dtos.Order
         public DateTime Date { get; init; }
         public string? Note { get; init; }
         public List<OrderProductDto> OrderProducts { get; init; } = [];
+        public OrderCustomerDto? Customer { get; init; } = null;
     }
 
     public sealed record OrderPostDto
@@ -18,12 +20,23 @@ namespace API.Dtos.Order
         public int CustomerId { get; set; }
         public bool Delivered { get; set; }
         public bool Paid { get; init; }
+        // public DateTimeOffset Date { get; init; } = DateTimeOffset.UtcNow;
+        public DateTimeOffset? DateDelivery { get; set; } = default;
+        public string? Note { get; init; }
+        // public List<OrderProduct> OrderProducts { get; init; } = [];
+        public List<ProductOrderPostDto> OrderProducts { get; init; } = [];
+    }
+    
+    public sealed record OrderUpdateDto
+    {
+        // public int CustomerId { get; set; }
+        public bool Delivered { get; set; }
+        public bool Paid { get; init; }
         public DateTime Date { get; init; }
         public DateTime? DateDelivery { get; set; } = default;
         public string? Note { get; init; }
         // public List<OrderProduct> OrderProducts { get; init; } = [];
-        public List<ProductOrderPostDto> OrderProducts { get; init; } = [];
-
+        // public List<ProductOrderPostDto> OrderProducts { get; init; } = [];
     }
 
     public class OrderProductDto

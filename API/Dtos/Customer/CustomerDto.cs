@@ -13,9 +13,16 @@ namespace API.Dtos.Customer
         public string Contact { get; set; } = string.Empty;
         public string? Note { get; set; } = string.Empty;
         public DateTime Date { get; set; }
-
         // public List<OrderDto> Orders { get; set; } = [];
     }
+
+    public class OrderCustomerDto
+    {
+        public int Id { get; set; }
+        public required string Name { get; set; }
+        public string Contact { get; set; } = string.Empty;
+    }
+
     public class CustomerWithOrdersDto
     {
         public int Id { get; set; }

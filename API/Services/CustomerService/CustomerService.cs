@@ -24,7 +24,7 @@ namespace API.Services.CustomerService
 
         public async Task<Result<CustomerDto>> CreateAsync(CustomerPostDto customerPostDto, CancellationToken cancellationToken)
         {
-            if (await _customerRepository.CustomerNameExist(customerPostDto.Name, cancellationToken))
+            if (await _customerRepository.CustomerNameExistsAsync(customerPostDto.Name, cancellationToken))
             {
                 return Result<CustomerDto>.Failure(
                             ResultErrors.RecordAlreadyExists(customerPostDto.Name)

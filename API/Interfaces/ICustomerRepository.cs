@@ -12,7 +12,7 @@ namespace API.Interfaces
         Task<Customer?> CreateAsync(Customer customer);
         Task<Customer?> UpdateAsync(int id, CustomerUpdateDto customerUpdateDto);
         Task<Customer?> DeleteAsync(int id);
-        Task<bool> CustomerExist(int id);
-        Task<bool> CustomerNameExist(string name, CancellationToken cancellationToken);
+        Task<bool> CustomerExistsAsync(int id, CancellationToken cancellationToken);
+        Task<bool> CustomerNameExistsAsync(string name, CancellationToken cancellationToken);
     }
 }

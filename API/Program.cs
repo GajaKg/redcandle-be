@@ -2,11 +2,9 @@ using API.Data;
 using API.Interfaces;
 using API.Repository;
 using API.Services.CustomerService;
+using API.Services.OrderService;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Http.Resilience;
-using Polly;
 using Scalar.AspNetCore;
-
 var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddDbContext<ApplicationDBContext>(options =>
@@ -47,6 +45,8 @@ builder.Services.AddControllers();
 //     option.SwaggerDoc("v1", new OpenApiInfo { Title = "redcandle API", Version = "v1" });
 // });
 builder.Services.AddScoped<ICustomerService, CustomerService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
+
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();

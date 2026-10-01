@@ -2,9 +2,10 @@
 using API.Data;
 using API.Dtos.Order;
 using API.Interfaces;
-using API.Mappers;
 using API.Entities;
 using Microsoft.EntityFrameworkCore;
+using API.Dtos.Customer;
+using API.Mappers;
 
 namespace API.Repository
 {
@@ -18,63 +19,139 @@ namespace API.Repository
             _context = context;
         }
 
-        public async Task<Order?> CreateAsync(Order customerOrder)
-        {
-            await _context.Orders.AddAsync(customerOrder);
-            await _context.SaveChangesAsync();
-            return customerOrder;
-        }
-
-        public Task<Order> DeleteAsync(int id)
-        {
-            throw new NotImplementedException();
-        }
-
-        public async Task<List<OrderDto>> GetAllAsync()
+        public async Task<List<OrderDto>> GetAllAsync(CancellationToken cancellationToken)
         {
             var orders = await _context.Orders
                 .AsNoTracking()
-                .Include(o => o.OrderProducts)
-                    .ThenInclude(op => op.Product)
-                .Select(o => o.ToOrderDto())
-                .ToListAsync();
+                .Select(o => new OrderDto
+                {
+                    Id = o.Id,
+                    Date = o.Date,
+                    Paid = o.Paid,
+                    Delivered = o.Delivered,
+                    Note = o.Note,
+                    OrderProducts = o.OrderProducts
+                        .Select(op => new OrderProductDto
+                        {
+                            Id = op.ProductId,
+                            Name = op.Product.Name,
+                            Quantity = op.Quantity
+                        })
+                        .ToList(),
+                    Customer = new OrderCustomerDto
+                    {
+                        Id = o.Customer.Id,
+                        Name = o.Customer.Name,
+                        Contact = o.Customer.Contact
+                    },
+                })
+                .ToListAsync(cancellationToken);
 
             return orders;
         }
 
-        public async Task<OrderDto?> GetByIdAsync(int id)
+        public async Task<OrderDto?> GetByIdAsync(int id, CancellationToken cancellationToken)
         {
-            // var customerOrder = await _context.Orders.FindAsync(id);
-            var customerOrder = await _context.Orders
-                .Include(p => p.OrderProducts)
-                    .ThenInclude(op => op.Product)
-                .FirstOrDefaultAsync(o => o.Id == id);
-
-            if (customerOrder == null)
-            {
-                return null;
-            }
-
-            return customerOrder.ToOrderDto();
+            return await _context.Orders
+                .AsNoTracking()
+                .Where(o => o.Id == id)
+                .Select(OrderMapper.ToOrderDtoV2)
+                // .Select(o => new OrderDto
+                // {
+                //     Id = o.Id,
+                //     Date = o.Date,
+                //     Paid = o.Paid,
+                //     Delivered = o.Delivered,
+                //     Note = o.Note,
+                //     Customer = new OrderCustomerDto
+                //     {
+                //         Id = o.Customer.Id,
+                //         Name = o.Customer.Name,
+                //         Contact = o.Customer.Contact
+                //     },
+                //     OrderProducts = o.OrderProducts
+                //         .Select(op => new OrderProductDto
+                //         {
+                //             Id = op.ProductId,
+                //             Name = op.Product.Name,
+                //             Quantity = op.Quantity
+                //         })
+                //         .ToList()
+                // })
+                .FirstOrDefaultAsync(cancellationToken);
+            // return await _context.Orders
+            //     .Include(o => o.Customer)
+            //     .Include(o => o.OrderProducts)
+            //         .ThenInclude(op => op.Product)
+            //     .FirstOrDefaultAsync(o => o.Id == id, cancellationToken: cancellationToken);
         }
 
-        public async Task<List<OrderDto>> GetOrdersByClientIdAsync(int id)
+        public async Task<List<OrderDto>> GetOrdersByClientIdAsync(int id, CancellationToken cancellationToken)
         {
-            var orders = await _context.Orders
+            return await _context.Orders
                 .AsNoTracking()
                 .Where(o => o.CustomerId == id)
                 .OrderBy(o => o.Date)
-                .Include(o => o.OrderProducts)
-                    .ThenInclude(op => op.Product)
-                .Select(o => o.ToOrderDto())
-                .ToListAsync();
-
-            return orders;
+                .Select(o => new OrderDto
+                {
+                    Id = o.Id,
+                    Date = o.Date,
+                    Paid = o.Paid,
+                    Delivered = o.Delivered,
+                    Note = o.Note,
+                    OrderProducts = o.OrderProducts
+                        .Select(op => new OrderProductDto
+                        {
+                            Id = op.ProductId,
+                            Name = op.Product.Name,
+                            Quantity = op.Quantity
+                        })
+                        .ToList()
+                })
+                .ToListAsync(cancellationToken);
         }
 
-        public Task<Order?> UpdateAsync(int id, Order customerOrder)
+        public async Task<Order?> CreateAsync(Order customerOrder, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            await _context.Orders.AddAsync(customerOrder, cancellationToken);
+            var saved = await _context.SaveChangesAsync(cancellationToken) > 0;
+
+            if (saved)
+                return customerOrder;
+
+            return null;
+        }
+
+        public async Task<Order?> UpdateAsync(int id, Order customerOrder, CancellationToken cancellationToken)
+        {
+            Order? order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
+            if (order is null) return null;
+
+            order.Date = customerOrder.Date;
+            order.DateDelivery = customerOrder.DateDelivery;
+            order.Delivered = customerOrder.Delivered;
+            order.Note = customerOrder.Note;
+            order.Paid = customerOrder.Paid;
+            // order.CustomerId = customerOrder.CustomerId;
+
+            await _context.SaveChangesAsync(cancellationToken);
+
+            return order;
+        }
+
+        public async Task<Order?> DeleteAsync(int id, CancellationToken cancellationToken)
+        {
+            Order? order = order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
+            if (order is null) return null;
+
+            _context.Orders.Remove(order);
+            await _context.SaveChangesAsync(cancellationToken);
+            return order;
+        }
+
+        public async Task<bool> OrderExistsAsync(int id, CancellationToken cancellationToken)
+        {
+            return await _context.Orders.AnyAsync(o => o.Id == id, cancellationToken: cancellationToken);
         }
     }
 }
