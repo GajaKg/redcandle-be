@@ -78,8 +78,7 @@ namespace API.Controllers
                 result.Value);
         }
 
-        [HttpDelete]
-        [Route("{id}")]
+        [HttpDelete("{id}")]
         public async Task<ActionResult> Delete([FromRoute] int id, CancellationToken cancellationToken)
         {
             var result = await _orderService.DeleteAsync(id, cancellationToken);

@@ -66,5 +66,10 @@ namespace API.Repository
 
             return categoryModel;
         }
+
+        public async Task<bool> CategoryExistsAsync(int id, CancellationToken cancellationToken)
+        {
+            return await _context.Categories.AnyAsync(o => o.Id == id, cancellationToken: cancellationToken);
+        }
     }
 }

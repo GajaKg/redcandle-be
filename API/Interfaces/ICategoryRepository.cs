@@ -9,5 +9,6 @@ namespace API.Interfaces
         Task<Category> CreateAsync(Category category);
         Task<Category?> UpdateAsync(int id, Category category);
         Task<Category?> DeleteAsync(int id);
+        Task<bool> CategoryExistsAsync(int id, CancellationToken cancellationToken);
     }
 }

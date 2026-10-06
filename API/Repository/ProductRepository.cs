@@ -3,7 +3,6 @@ using API.Dtos.Product;
 using API.Interfaces;
 using API.Mappers;
 using API.Entities;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Repository
@@ -17,65 +16,57 @@ namespace API.Repository
             _context = context;
         }
 
-        public async Task<Product> CreateAsync(Product product)
-        {
-            await _context.Products.AddAsync(product);
-            await _context.SaveChangesAsync();
-            return product;
-        }
-
-        public async Task<Product?> DeleteAsync(int id)
-        {
-            var product = await _context.Products.FirstOrDefaultAsync(p => p.Id == id);
-
-            if (product == null)
-            {
-                return null;
-            }
-
-            _context.Products.Remove(product);
-            await _context.SaveChangesAsync();
-            return product;
-        }
-
-        public async Task<List<ProductDto>> GetAllAsync()
+        public async Task<List<ProductDto>> GetAllAsync(CancellationToken cancellationToken)
         {
             return await _context.Products
                 .AsNoTracking()
-                .Include(x => x.Category)
-                .Select(p => p.ToProductDto())
-                .ToListAsync();
+                .Select(ProductMapper.ToProductDtoExpression)
+                .ToListAsync(cancellationToken);
         }
 
-        public async Task<ProductDto?> GetByIdAsync(int id)
+        public async Task<ProductDto?> GetByIdAsync(int id, CancellationToken cancellationToken)
         {
-            // var product = await _context.Products.FindAsync(id);
+            return await _context.Products
+                .AsNoTracking()
+                .Where(p => p.Id == id)
+                .Select(ProductMapper.ToProductDtoExpression)
+                .FirstOrDefaultAsync(cancellationToken);
+        }
+        
+        public async Task<Product> CreateAsync(Product product, CancellationToken cancellationToken)
+        {
+            await _context.Products.AddAsync(product, cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
+            return product;
+        }
+
+        public async Task<Product?> DeleteAsync(int id, CancellationToken cancellationToken)
+        {
             var product = await _context.Products
-                            .AsNoTracking()
-                            .Include(p => p.Category)
-                            .FirstOrDefaultAsync(p => p.Id == id);
+                .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
 
-            if (product == null)
-            {
+            if (product is null)
                 return null;
-            }
 
-            return product.ToProductDto();
+            _context.Products.Remove(product);
+
+            await _context.SaveChangesAsync(cancellationToken);
+
+            return product;
         }
 
-        public async Task<Product?> UpdateAsync([FromRoute] int id, [FromBody] ProductUpdateDto productUpdateDto)
+        public async Task<Product?> UpdateAsync(int id, ProductUpdateDto productUpdateDto, CancellationToken cancellationToken)
         {
-            var productModel = await _context.Products.FirstOrDefaultAsync(p => p.Id == id);
+            var productModel = await _context.Products.FirstOrDefaultAsync(p => p.Id == id, cancellationToken: cancellationToken);
 
             if (productModel == null) return null;
 
             productModel.Name = productUpdateDto.Name;
-            productModel.Quantity = productUpdateDto.Quantity;
             productModel.StockCapacity = productUpdateDto.StockCapacity;
             productModel.Reserved = productUpdateDto.Reserved;
             productModel.CategoryId = productUpdateDto.CategoryId;
 
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(cancellationToken);
 
             return productModel;
         }

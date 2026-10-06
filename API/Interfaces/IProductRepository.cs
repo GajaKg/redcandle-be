@@ -5,10 +5,10 @@ namespace API.Interfaces
 {
     public interface IProductRepository
     {
-        Task<List<ProductDto>> GetAllAsync();
-        Task<ProductDto?> GetByIdAsync(int id);
-        Task<Product> CreateAsync(Product product);
-        Task<Product?> UpdateAsync(int id, ProductUpdateDto productUpdateDto);
-        Task<Product?> DeleteAsync(int id);
+        Task<List<ProductDto>> GetAllAsync(CancellationToken cancellationToken);
+        Task<ProductDto?> GetByIdAsync(int id, CancellationToken cancellationToken);
+        Task<Product> CreateAsync(Product product, CancellationToken cancellationToken);
+        Task<Product?> UpdateAsync(int id, ProductUpdateDto productUpdateDto, CancellationToken cancellationToken);
+        Task<Product?> DeleteAsync(int id, CancellationToken cancellationToken);
     }
 }

@@ -2,6 +2,12 @@ namespace API.Infrastructure.ErrorHandling
 {
     public static class ResultErrors
     {
+        public static Error ValidationError(string message)
+        => new(
+            RecordErrorType.Validation,
+            message
+        );
+        
         public static Error RecordNotFound(string column)
             => new(
                 RecordErrorType.NotFound,

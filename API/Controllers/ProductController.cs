@@ -1,38 +1,34 @@
 using API.Dtos.Product;
 using API.Interfaces;
 using API.Mappers;
-using API.Repository;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
 {
-
     [Route("api/products")]
     [ApiController]
     public class ProductController : ControllerBase
     {
-        private readonly IProductRepository _productRepository;
+        private readonly IProductRepository _productService;
 
         public ProductController(IProductRepository contextProduct)
         {
-            _productRepository = contextProduct;
+            _productService = contextProduct;
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
         {
-            var products = await _productRepository.GetAllAsync();
-            // var productsDto = products.Select(p => p.ToProductDto());
+            var products = await _productService.GetAllAsync(cancellationToken);
 
             return Ok(products);
-            // return Ok(productsDto);
         }
 
         [HttpGet]
-        [Route("{id}")]
-        public async Task<IActionResult> GetById([FromRoute] int id)
+        [Route("{id:int}")]
+        public async Task<IActionResult> GetById([FromRoute] int id, CancellationToken cancellationToken)
         {
-            var product = await _productRepository.GetByIdAsync(id);
+            var product = await _productService.GetByIdAsync(id, cancellationToken);
 
             if (product == null)
             {
@@ -43,12 +39,12 @@ namespace API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create(ProductPostDto productPostDto)
+        public async Task<IActionResult> Create(ProductPostDto productPostDto, CancellationToken cancellationToken)
         {
             var product = productPostDto.FromProductPostDtoToProduct();
-            await _productRepository.CreateAsync(product);
+            await _productService.CreateAsync(product, cancellationToken);
 
-            var dto = await _productRepository.GetByIdAsync(product.Id);
+            var dto = await _productService.GetByIdAsync(product.Id, cancellationToken);
 
             return CreatedAtAction(
                 nameof(GetById),
@@ -58,23 +54,23 @@ namespace API.Controllers
         }
 
         [HttpPut]
-        [Route("{id}")]
-        public async Task<ActionResult<ProductDto>> Update([FromRoute] int id, ProductUpdateDto productUpdateDto)
+        [Route("{id:int}")]
+        public async Task<ActionResult<ProductDto>> Update([FromRoute] int id, ProductUpdateDto productUpdateDto, CancellationToken cancellationToken)
         {
-            var product = await _productRepository.UpdateAsync(id, productUpdateDto);
+            var product = await _productService.UpdateAsync(id, productUpdateDto, cancellationToken);
 
             if (product == null) return NotFound();
             
-            var productDto = await _productRepository.GetByIdAsync(product.Id);
+            var productDto = await _productService.GetByIdAsync(product.Id, cancellationToken);
 
             return Ok(productDto);
         }
 
         [HttpDelete]
-        [Route("{id}")]
-        public async Task<IActionResult> Delete([FromRoute] int id)
+        [Route("{id:int}")]
+        public async Task<IActionResult> Delete([FromRoute] int id, CancellationToken cancellationToken)
         {
-            var product = await _productRepository.DeleteAsync(id);
+            var product = await _productService.DeleteAsync(id, cancellationToken);
 
             if (product == null) return NotFound();
 

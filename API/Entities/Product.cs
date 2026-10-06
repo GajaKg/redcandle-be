@@ -7,10 +7,9 @@ namespace API.Entities
         public int Id { get; set; }
         [Required]
         public string Name { get; set; } = string.Empty;
-        public int Quantity { get; set; }
+        [Required]
         public int StockCapacity { get; set; }
         public int Reserved { get; set; }
-
         public int CategoryId { get; set; }
         public Category Category { get; set; } = null!;
 

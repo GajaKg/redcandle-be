@@ -4,8 +4,9 @@ namespace API.Dtos.Product
 {
     public class ProductUpdateDto
     {
+        [Required]
         public string Name { get; set; } = string.Empty;
-        public int Quantity { get; set; }
+        [Required]
         public int StockCapacity { get; set; }
         public int Reserved { get; set; }
         [Required]
