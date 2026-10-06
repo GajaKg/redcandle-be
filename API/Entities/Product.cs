@@ -8,13 +8,12 @@ namespace API.Entities
         [Required]
         public string Name { get; set; } = string.Empty;
         [Required]
-        public int StockCapacity { get; set; }
-        public int Reserved { get; set; }
         public int CategoryId { get; set; }
         public Category Category { get; set; } = null!;
-
+        public bool IsArchived { get; set; } = false;
         public List<Production> Productions { get; set; } = [];
-        public List<OrderProduct> OrderProducts { get; set; } = new List<OrderProduct>();
+        public List<OrderProduct> OrderProducts { get; set; } = [];
+        public Stock Stock { get; set; } = null!;
     }
 
 }

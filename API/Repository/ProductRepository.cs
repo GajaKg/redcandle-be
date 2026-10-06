@@ -32,7 +32,7 @@ namespace API.Repository
                 .Select(ProductMapper.ToProductDtoExpression)
                 .FirstOrDefaultAsync(cancellationToken);
         }
-        
+
         public async Task<Product> CreateAsync(Product product, CancellationToken cancellationToken)
         {
             await _context.Products.AddAsync(product, cancellationToken);
@@ -62,13 +62,16 @@ namespace API.Repository
             if (productModel == null) return null;
 
             productModel.Name = productUpdateDto.Name;
-            productModel.StockCapacity = productUpdateDto.StockCapacity;
-            productModel.Reserved = productUpdateDto.Reserved;
             productModel.CategoryId = productUpdateDto.CategoryId;
 
             await _context.SaveChangesAsync(cancellationToken);
 
             return productModel;
+        }
+
+        public async Task<bool> ProductExistsAsync(int id, CancellationToken cancellationToken)
+        {
+            return await _context.Products.AnyAsync(o => o.Id == id, cancellationToken: cancellationToken);
         }
     }
 }

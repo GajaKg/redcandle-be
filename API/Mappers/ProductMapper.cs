@@ -11,8 +11,6 @@ namespace API.Mappers
             {
                 Id = product.Id,
                 Name = product.Name,
-                StockCapacity = product.StockCapacity,
-                Reserved = product.Reserved,
                 CategoryName = product.Category.Name
             };
         public static ProductDto ToProductDto(this Product product)
@@ -21,8 +19,6 @@ namespace API.Mappers
             {
                 Id = product.Id,
                 Name = product.Name,
-                StockCapacity = product.StockCapacity,
-                Reserved = product.Reserved,
                 CategoryName = product.Category.Name
             };
         }
@@ -31,8 +27,6 @@ namespace API.Mappers
             return new Product
             {
                 Name = product.Name,
-                StockCapacity = product.StockCapacity,
-                Reserved = product.Reserved,
                 CategoryId = product.CategoryId,
             };
         }
@@ -42,8 +36,6 @@ namespace API.Mappers
             return new Product
             {
                 Name = productPostDto.Name,
-                StockCapacity = productPostDto.StockCapacity,
-                Reserved = productPostDto.Reserved,
                 CategoryId = productPostDto.CategoryId
             };
         }

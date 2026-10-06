@@ -140,15 +140,12 @@ namespace API.Migrations
                     b.Property<int>("CategoryId")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
-
-                    b.Property<int>("Reserved")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("StockCapacity")
-                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -178,7 +175,29 @@ namespace API.Migrations
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("Production");
+                    b.ToTable("Productions");
+                });
+
+            modelBuilder.Entity("API.Entities.Stock", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId")
+                        .IsUnique();
+
+                    b.ToTable("Stocks");
                 });
 
             modelBuilder.Entity("API.Entities.Order", b =>
@@ -233,6 +252,17 @@ namespace API.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("API.Entities.Stock", b =>
+                {
+                    b.HasOne("API.Entities.Product", "Product")
+                        .WithOne("Stock")
+                        .HasForeignKey("API.Entities.Stock", "ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("API.Entities.Category", b =>
                 {
                     b.Navigation("Products");
@@ -253,6 +283,9 @@ namespace API.Migrations
                     b.Navigation("OrderProducts");
 
                     b.Navigation("Productions");
+
+                    b.Navigation("Stock")
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

@@ -10,5 +10,6 @@ namespace API.Interfaces
         Task<Product> CreateAsync(Product product, CancellationToken cancellationToken);
         Task<Product?> UpdateAsync(int id, ProductUpdateDto productUpdateDto, CancellationToken cancellationToken);
         Task<Product?> DeleteAsync(int id, CancellationToken cancellationToken);
+        Task<bool> ProductExistsAsync(int id, CancellationToken cancellationToken);
     }
 }

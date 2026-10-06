@@ -1,0 +1,75 @@
+using API.Data;
+using API.Entities;
+using API.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
+namespace API.Repository;
+
+public class StockRepository : IStockRepository
+{
+    private readonly ApplicationDBContext _context;
+
+    public StockRepository(ApplicationDBContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<Stock> CreateAsync(Stock stock, CancellationToken cancellationToken)
+    {
+        await _context.Stocks.AddAsync(stock, cancellationToken);
+
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return stock;
+    }
+
+    public async Task<Stock?> GetByProductIdAsync(int productId, CancellationToken cancellationToken)
+    {
+        return await _context.Stocks
+            .AsNoTracking()
+            .FirstOrDefaultAsync(s => s.ProductId == productId, cancellationToken);
+    }
+
+    public async Task<Stock?> GetByIdAsync(
+        int id,
+        CancellationToken cancellationToken)
+    {
+        return await _context.Stocks
+            .AsNoTracking()
+            .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
+    }
+
+    public async Task<Stock?> UpdateAsync(int id, Stock stock, CancellationToken cancellationToken)
+    {
+        var stockEntity = await _context.Stocks
+            .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
+
+        if (stockEntity is null)
+        {
+            return null;
+        }
+
+        stockEntity.Quantity = stock.Quantity;
+
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return stockEntity;
+    }
+
+    public async Task<Stock?> DeleteAsync(int id, CancellationToken cancellationToken)
+    {
+        var stock = await _context.Stocks
+            .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
+
+        if (stock is null)
+        {
+            return null;
+        }
+
+        _context.Stocks.Remove(stock);
+
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return stock;
+    }
+}

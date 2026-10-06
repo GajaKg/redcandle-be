@@ -1,0 +1,16 @@
+using API.Entities;
+
+namespace API.Interfaces;
+
+public interface IStockRepository
+{
+    Task<Stock> CreateAsync(Stock stock, CancellationToken cancellationToken);
+
+    Task<Stock?> GetByProductIdAsync(int productId, CancellationToken cancellationToken);
+
+    Task<Stock?> GetByIdAsync(int id, CancellationToken cancellationToken);
+
+    Task<Stock?> UpdateAsync(int id, Stock stock, CancellationToken cancellationToken);
+
+    Task<Stock?> DeleteAsync(int id,  CancellationToken cancellationToken);
+}
