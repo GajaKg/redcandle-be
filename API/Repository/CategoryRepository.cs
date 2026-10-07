@@ -1,5 +1,4 @@
 using API.Data;
-using API.Dtos.Category;
 using API.Interfaces;
 using API.Entities;
 using Microsoft.EntityFrameworkCore;

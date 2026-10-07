@@ -51,8 +51,6 @@ public class StockRepository : IStockRepository
 
         stockEntity.Quantity = stock.Quantity;
 
-        await _context.SaveChangesAsync(cancellationToken);
-
         return stockEntity;
     }
 
