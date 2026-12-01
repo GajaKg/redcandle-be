@@ -33,7 +33,8 @@ namespace API.Repository
                     OrderProducts = o.OrderProducts
                         .Select(op => new OrderProductDto
                         {
-                            Id = op.ProductId,
+                            Id = op.Id,
+                            ProductId = op.ProductId,
                             Name = op.Product.Name,
                             Quantity = op.Quantity
                         })
@@ -114,28 +115,61 @@ namespace API.Repository
         public async Task<Order?> CreateAsync(Order customerOrder, CancellationToken cancellationToken)
         {
             await _context.Orders.AddAsync(customerOrder, cancellationToken);
-            var saved = await _context.SaveChangesAsync(cancellationToken) > 0;
+            return customerOrder;
+            // var saved = await _context.SaveChangesAsync(cancellationToken) > 0;
 
-            if (saved)
-                return customerOrder;
+            // if (saved)
+            //     return customerOrder;
 
-            return null;
+            // return null;
         }
 
         public async Task<Order?> UpdateAsync(int id, Order customerOrder, CancellationToken cancellationToken)
         {
-            Order? order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
+            Order? order = await _context.Orders
+                .Include(o => o.OrderProducts)
+                .FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
+
             if (order is null) return null;
 
-            order.Date = customerOrder.Date;
+            // order.Date = customerOrder.Date;
             order.DateDelivery = customerOrder.DateDelivery;
             order.Delivered = customerOrder.Delivered;
             order.Note = customerOrder.Note;
             order.Paid = customerOrder.Paid;
             // order.CustomerId = customerOrder.CustomerId;
+            var incomingProductIds = customerOrder.OrderProducts
+                .Select(p => p.ProductId)
+                .ToHashSet();
 
-            await _context.SaveChangesAsync(cancellationToken);
+            // Remove lines omitted from the incoming request.
+            var removedLines = order.OrderProducts
+                .Where(p => !incomingProductIds.Contains(p.ProductId))
+                .ToList();
 
+            _context.OrderProducts.RemoveRange(removedLines);
+
+            foreach (var incomingLine in customerOrder.OrderProducts)
+            {
+                var existingLine = order.OrderProducts
+                    .FirstOrDefault(p => p.ProductId == incomingLine.ProductId);
+
+                if (existingLine is not null)
+                {
+                    existingLine.Quantity = incomingLine.Quantity;
+                }
+                else
+                {
+                    order.OrderProducts.Add(new OrderProduct
+                    {
+                        OrderId = order.Id,
+                        ProductId = incomingLine.ProductId,
+                        Quantity = incomingLine.Quantity
+                    });
+                }
+            }
+
+            // await _context.SaveChangesAsync(cancellationToken);
             return order;
         }
 

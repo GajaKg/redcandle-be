@@ -7,6 +7,8 @@ public interface IStockRepository
     Task<Stock> CreateAsync(Stock stock, CancellationToken cancellationToken);
 
     Task<Stock?> GetByProductIdAsync(int productId, CancellationToken cancellationToken);
+    
+    Task<Stock?> GetByProductIdWithTrackingAsync(int productId, CancellationToken cancellationToken);
 
     Task<Stock?> GetByIdAsync(int id, CancellationToken cancellationToken);
 

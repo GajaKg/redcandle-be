@@ -1,6 +1,8 @@
 using API.Dtos.Order;
+using API.Infrastructure.ErrorHandling;
 using API.Services.OrderService;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace API.Controllers
 {
@@ -63,7 +65,7 @@ namespace API.Controllers
         [HttpPost]
         public async Task<ActionResult<OrderDto>> Create([FromBody] OrderPostDto orderPostDto, CancellationToken cancellationToken)
         {
-            if (!ModelState.IsValid) return BadRequest();
+            // if (!ModelState.IsValid) return BadRequest();
 
             var result = await _orderService.CreateAsync(orderPostDto, cancellationToken);
 
@@ -76,6 +78,20 @@ namespace API.Controllers
                 nameof(GetById),
                 new { id = result.Value!.Id },
                 result.Value);
+        }
+
+        [HttpPut]
+        [Route("{id:int}")]
+        public async Task<ActionResult<OrderDto>> Update(int id, OrderUpdateDto orderUpdateDto, CancellationToken cancellationToken)
+        {
+            Result<OrderDto?>? result = await _orderService.UpdateAsync(id, orderUpdateDto, cancellationToken);
+
+            if (!result.IsSuccess)
+            {
+                return HandleError(result);
+            }
+
+            return Ok(result.Value);
         }
 
         [HttpDelete("{id}")]

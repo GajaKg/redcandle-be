@@ -18,7 +18,8 @@ namespace API.Mappers
                 OrderProducts = order.OrderProducts
                     .Select(op => new OrderProductDto
                     {
-                        Id = op.ProductId,
+                        Id = op.Id,
+                        ProductId = op.ProductId,
                         Name = op.Product.Name,
                         Quantity = op.Quantity
                     })
@@ -38,7 +39,8 @@ namespace API.Mappers
             OrderProducts = order.OrderProducts
                             .Select(op => new OrderProductDto
                             {
-                                Id = op.ProductId,
+                                Id = op.Id,
+                                ProductId = op.ProductId,
                                 Name = op.Product.Name,
                                 Quantity = op.Quantity
                             })
@@ -73,12 +75,13 @@ namespace API.Mappers
                 Delivered = orderUpdateDto.Delivered,
                 Note = orderUpdateDto.Note,
                 DateDelivery = orderUpdateDto.DateDelivery,
-                // OrderProducts = orderPostDto.Products.Select(p => p.FromProductPostDtoToProduct()).ToList()
-                // OrderProducts = orderPostDto.OrderProducts.Select(p => new OrderProduct
-                // {
-                //     Quantity = p.Quantity,
-                //     ProductId = p.ProductId,
-                // })
+                OrderProducts = orderUpdateDto.OrderProducts
+                    .Select(p => new OrderProduct
+                    {
+                        ProductId = p.ProductId,
+                        Quantity = p.Quantity
+                    })
+                    .ToList()
             };
         }
 

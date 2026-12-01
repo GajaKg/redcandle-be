@@ -21,17 +21,14 @@ public class ProductService : IProductService
 
     public async Task<Result<List<ProductDto>>> GetAllAsync(CancellationToken cancellationToken)
     {
-        var products = await _productRepository.GetAllAsync(
-            cancellationToken);
+        var products = await _productRepository.GetAllAsync(cancellationToken);
 
         return Result<List<ProductDto>>.Success(products);
     }
 
     public async Task<Result<ProductDto>> GetByIdAsync(int id, CancellationToken cancellationToken)
     {
-        var product = await _productRepository.GetByIdAsync(
-            id,
-            cancellationToken);
+        var product = await _productRepository.GetByIdAsync(id, cancellationToken);
 
         if (product is null)
         {

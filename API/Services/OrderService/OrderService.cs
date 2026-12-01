@@ -10,11 +10,22 @@ namespace API.Services.OrderService
     {
         private readonly IOrderRepository _orderRepository;
         private readonly ICustomerRepository _customerRepository;
+        private readonly IStockRepository _stockRepository;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly ILogger<OrderService> _logger;
 
-        public OrderService(IOrderRepository orderRepository, ICustomerRepository customerRepository)
+        public OrderService(
+            IOrderRepository orderRepository,
+            ICustomerRepository customerRepository,
+            IStockRepository stockRepository,
+            IUnitOfWork unitOfWork,
+            ILogger<OrderService> logger)
         {
+            _logger = logger;
             _orderRepository = orderRepository;
             _customerRepository = customerRepository;
+            _stockRepository = stockRepository;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<Result<List<OrderDto>>> GetAllAsync(CancellationToken cancellationToken)
@@ -43,19 +54,20 @@ namespace API.Services.OrderService
 
         public async Task<Result<OrderDto>> CreateAsync(OrderPostDto orderPostDto, CancellationToken cancellationToken)
         {
-            var customerExists = await _customerRepository.CustomerExistsAsync(orderPostDto.CustomerId, cancellationToken);
+            bool customerExists = await _customerRepository
+                .CustomerExistsAsync(orderPostDto.CustomerId, cancellationToken);
 
             if (!customerExists)
             {
                 return Result<OrderDto>.Failure(
-                    ResultErrors.RecordNotFound(
-                        $"Customer Id: {orderPostDto.CustomerId}"));
+                    ResultErrors.ValidationError(
+                        $"Customer Id: {orderPostDto.CustomerId}. orderPostDto: {orderPostDto}"));
             }
 
             if (orderPostDto.OrderProducts.Count == 0)
             {
                 return Result<OrderDto>.Failure(
-                            ResultErrors.RecordNotFound(
+                            ResultErrors.ValidationError(
                             $"Missing products: {orderPostDto.OrderProducts}"));
             }
 
@@ -64,46 +76,173 @@ namespace API.Services.OrderService
                 ///@TODO      return Result<OrderDto>.Failure(ResultErrors.ValidationError("An order must contain at least one product."));
                 return Result<OrderDto>.Failure(
                             ResultErrors.RecordNotFound(
-                            $"Products qunatity less then 1"));
+                            $"Količina mora biti minimum 1"));
             }
 
-            var order = orderPostDto.ToOrderFromPostDto();
+            Order order = orderPostDto.ToOrderFromPostDto();
+
+            foreach (var product in order.OrderProducts)
+            {
+                Entities.Stock? stock = await _stockRepository
+                    .GetByProductIdWithTrackingAsync(product.ProductId, cancellationToken);
+
+                if (stock is null)
+                {
+                    return Result<OrderDto>.Failure(
+                        ResultErrors.RecordNotFound($"{product.ProductId}"));
+                }
+
+                if (stock.Quantity < product.Quantity)
+                {
+                    return Result<OrderDto>.Failure(
+                        ResultErrors.ValidationError(
+                            $"Nemate dovoljnu količinu u magacinu. {stock.ProductId}."));
+                }
+
+                stock.Quantity -= product.Quantity;
+            }
 
             var createdOrder = await _orderRepository.CreateAsync(order, cancellationToken);
 
             if (createdOrder is null)
             {
+                _logger.LogError($"Order");
                 return Result<OrderDto>.Failure(ResultErrors.ServerError());
             }
 
-            var orderDto = await _orderRepository.GetByIdAsync(createdOrder.Id, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            OrderDto? orderDto = await _orderRepository.GetByIdAsync(createdOrder.Id, cancellationToken);
             if (orderDto is null)
             {
+                _logger.LogError($"Missing order.", [createdOrder.Id]);
+
                 return Result<OrderDto>.Failure(
                     ResultErrors.RecordNotFound($"Order Id: {createdOrder.Id}"));
             }
 
             return Result<OrderDto>.Success(orderDto);
-            // return Result<OrderDto>.Success(createdOrder!.ToOrderDto());
-            // Order orderEntity = orderPostDto.ToOrderFromPostOrderDto();
-            // Order? order = await _orderRepository.CreateAsync(orderEntity, cancellationToken);
-
-            // return order is not null ?
-            //     Result<OrderDto>.Success(order.ToOrderDto()) :
-            //     Result<OrderDto>.Failure(ResultErrors.ServerError());
         }
 
         public async Task<Result<OrderDto?>> UpdateAsync(int id, OrderUpdateDto orderUpdateDto, CancellationToken cancellationToken)
         {
-            Order orderModel = orderUpdateDto.ToOrderFromUpdateOrderDto();
-            Order? order = await _orderRepository.UpdateAsync(id, orderModel, cancellationToken);
+            var oldOrder = await _orderRepository.GetByIdAsync(id, cancellationToken);
 
-            if (order is null)
+            if (oldOrder is null)
             {
-                return Result<OrderDto?>.Failure(ResultErrors.RecordNotFound($" Order Id: {id} "));
+                return Result<OrderDto?>.Failure(
+                    ResultErrors.RecordNotFound($"Order Id: {id}"));
             }
 
-            return Result<OrderDto?>.Success(order.ToOrderDto());
+            var newOrder = orderUpdateDto.ToOrderFromUpdateOrderDto();
+
+            var oldQuantities = oldOrder.OrderProducts
+                .ToDictionary(p => p.ProductId, p => p.Quantity);
+
+            var newQuantities = newOrder.OrderProducts
+                .ToDictionary(p => p.ProductId, p => p.Quantity);
+
+            var productIds = oldQuantities.Keys
+                .Union(newQuantities.Keys)
+                .ToList();
+
+            // Validate all stock changes before modifying any stock.
+            var stockChanges = new List<(Entities.Stock Stock, int Difference)>();
+
+            foreach (var productId in productIds)
+            {
+                var oldQuantity = oldQuantities.GetValueOrDefault(productId);
+                var newQuantity = newQuantities.GetValueOrDefault(productId);
+                Console.WriteLine(oldQuantity);
+                Console.WriteLine(newQuantity);
+                Console.WriteLine(productId);
+                Console.WriteLine("--------------------->");
+                // Positive means more units are needed; negative means units are returned.
+                var difference = newQuantity - oldQuantity;
+
+                var stock = await _stockRepository.GetByProductIdWithTrackingAsync(productId, cancellationToken);
+
+                if (stock is null)
+                {
+                    return Result<OrderDto?>.Failure(
+                        ResultErrors.RecordNotFound($"Stock for Product Id: {productId}"));
+                }
+
+                if (difference > 0 && stock.Quantity < difference)
+                {
+                    return Result<OrderDto?>.Failure(
+                        ResultErrors.ValidationError(
+                            $"Insufficient stock for product {productId}."));
+                }
+
+                stockChanges.Add((stock, difference));
+            }
+
+            // Apply stock changes only after every product passes validation.
+            foreach (var (stock, difference) in stockChanges)
+            {
+                stock.Quantity -= difference;
+            }
+
+            var updatedOrder = await _orderRepository.UpdateAsync(id, newOrder, cancellationToken);
+
+            if (updatedOrder is null)
+            {
+                return Result<OrderDto?>.Failure(
+                    ResultErrors.RecordNotFound($"Order Id: {id}"));
+            }
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            var updatedOrderDto = await _orderRepository.GetByIdAsync(id, cancellationToken);
+
+            if (updatedOrderDto is null)
+            {
+                return Result<OrderDto?>.Failure(
+                    ResultErrors.ServerError());
+            }
+
+            return Result<OrderDto?>.Success(updatedOrderDto);
+            // Order orderModel = orderUpdateDto.ToOrderFromUpdateOrderDto();
+            // OrderDto? oldOrder = await _orderRepository.GetByIdAsync(id, cancellationToken);
+
+            // if (oldOrder is null)
+            // {
+            //     return Result<OrderDto?>.Failure(ResultErrors.RecordNotFound($" Order Id: {id} "));
+            // }
+
+            // Order? order = await _orderRepository.UpdateAsync(id, orderModel, cancellationToken);
+
+            // // foreach (var product in order.OrderProducts)
+            // for (int i = 0; i < order?.OrderProducts.Count; i++)
+            // {
+            //     var product = order.OrderProducts[i];
+            //     var oldProduct = oldOrder.OrderProducts[i];
+
+            //     Entities.Stock? stock = await _stockRepository
+            //         .GetByProductIdWithTrackingAsync(product.ProductId, cancellationToken);
+
+            //     if (stock is null)
+            //     {
+            //         return Result<OrderDto?>.Failure(
+            //             ResultErrors.RecordNotFound($"{product.ProductId}"));
+            //     }
+
+            //     if (stock.Quantity < product.Quantity)
+            //     {
+            //         return Result<OrderDto?>.Failure(
+            //             ResultErrors.ValidationError(
+            //                 $"Insufficient stock for product {product.ProductId}."));
+            //     }
+
+            //     // add product order update, need to update dto
+            //     var quantityDifference = product.Quantity - oldProduct.Quantity;
+            //     stock.Quantity -= quantityDifference;
+            //     // stock.Quantity -= product.Quantity;
+            // }
+
+            // await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            // return Result<OrderDto?>.Success(order.ToOrderDto());
         }
 
         public async Task<Result<OrderDto>> DeleteAsync(int id, CancellationToken cancellationToken)

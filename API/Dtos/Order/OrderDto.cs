@@ -1,6 +1,5 @@
 using API.Dtos.Customer;
 using API.Dtos.OrderProductDto;
-using API.Entities;
 
 namespace API.Dtos.Order
 {
@@ -36,12 +35,13 @@ namespace API.Dtos.Order
         public DateTime? DateDelivery { get; set; } = default;
         public string? Note { get; init; }
         // public List<OrderProduct> OrderProducts { get; init; } = [];
-        // public List<ProductOrderPostDto> OrderProducts { get; init; } = [];
+        public List<ProductOrderPostDto> OrderProducts { get; init; } = [];
     }
 
     public class OrderProductDto
     {
         public int Id { get; set; }
+        public int ProductId { get; set; }  
         public string Name { get; set; } = string.Empty; 
         public int Quantity { get; set; }
     }

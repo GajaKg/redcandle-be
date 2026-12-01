@@ -2,7 +2,6 @@ using API.Dtos.Production;
 using API.Infrastructure.ErrorHandling;
 using API.Interfaces;
 using API.Mappers;
-using API.Entities;
 
 namespace API.Services.Production
 {

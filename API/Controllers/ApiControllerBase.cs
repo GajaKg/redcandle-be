@@ -16,6 +16,8 @@ namespace API.Controllers
                     return StatusCode(500, result?.Error);
                 case RecordErrorType.Exists:
                     return BadRequest(result?.Error);
+                case RecordErrorType.Validation:
+                    return BadRequest(result?.Error);
                 default:
                     return StatusCode(500, result?.Error);
             }

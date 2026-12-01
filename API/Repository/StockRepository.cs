@@ -30,6 +30,12 @@ public class StockRepository : IStockRepository
             .FirstOrDefaultAsync(s => s.ProductId == productId, cancellationToken);
     }
 
+    public async Task<Stock?> GetByProductIdWithTrackingAsync(int productId, CancellationToken cancellationToken)
+    {
+        return await _context.Stocks
+            .FirstOrDefaultAsync(s => s.ProductId == productId, cancellationToken);
+    }
+
     public async Task<Stock?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)

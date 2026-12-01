@@ -1,5 +1,6 @@
 using API.Dtos.Customer;
 using API.Helpers;
+using API.Infrastructure.ErrorHandling;
 using API.Interfaces;
 using API.Mappers;
 using API.Services.CustomerService;
@@ -22,11 +23,14 @@ namespace API.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAll([FromQuery] OrderByParams orderByParams)
         {
-            var customers = await _customerService.GetAllAsync(orderByParams);
-            // var customersDto = customers.Select(s => s.ToCustomerDto());
+            Result<PagedList<CustomerDto>> result = await _customerService.GetAllAsync(orderByParams);
 
-            // return Ok(customersDto);
-            return Ok(customers);
+            if (!result.IsSuccess)
+            {
+                return HandleError(result);
+            }
+
+            return Ok(result.Value);
         }
 
         [HttpGet("{id}")]
@@ -54,6 +58,7 @@ namespace API.Controllers
         public async Task<IActionResult> Create([FromBody] CustomerPostDto customerPostDto, CancellationToken cancellationToken)
         {
             var result = await _customerService.CreateAsync(customerPostDto, cancellationToken);
+            
             if (!result.IsSuccess)
             {
                 return HandleError(result);

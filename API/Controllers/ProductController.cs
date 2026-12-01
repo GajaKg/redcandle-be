@@ -1,17 +1,18 @@
 using API.Dtos.Product;
-using API.Interfaces;
+using API.Infrastructure.ErrorHandling;
 using API.Mappers;
+using API.Services.Product;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
 {
     [Route("api/products")]
     [ApiController]
-    public class ProductController : ControllerBase
+    public class ProductController : ApiControllerBase
     {
-        private readonly IProductRepository _productService;
+        private readonly IProductService _productService;
 
-        public ProductController(IProductRepository contextProduct)
+        public ProductController(IProductService contextProduct)
         {
             _productService = contextProduct;
         }
@@ -19,9 +20,14 @@ namespace API.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
         {
-            var products = await _productService.GetAllAsync(cancellationToken);
+            Result<List<ProductDto>> result = await _productService.GetAllAsync(cancellationToken);
 
-            return Ok(products);
+            if (!result.IsSuccess)
+            {
+                return HandleError(result);
+            }
+
+            return Ok(result.Value);
         }
 
         [HttpGet]
@@ -41,15 +47,20 @@ namespace API.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(ProductPostDto productPostDto, CancellationToken cancellationToken)
         {
-            var product = productPostDto.FromProductPostDtoToProduct();
-            await _productService.CreateAsync(product, cancellationToken);
+            // var product = productPostDto.FromProductPostDtoToProduct();
+            var savedProduct = await _productService.CreateAsync(productPostDto, cancellationToken);
+            
+            if (!savedProduct.IsSuccess)
+            {
+                return HandleError(savedProduct);
+            }
 
-            var dto = await _productService.GetByIdAsync(product.Id, cancellationToken);
+            Result<ProductDto> result = await _productService.GetByIdAsync(savedProduct.Value!.Id, cancellationToken);
 
             return CreatedAtAction(
                 nameof(GetById),
-                new { id = dto!.Id },
-                dto
+                new { id = result.Value?.Id },
+                result.Value
             );
         }
 
@@ -57,11 +68,11 @@ namespace API.Controllers
         [Route("{id:int}")]
         public async Task<ActionResult<ProductDto>> Update([FromRoute] int id, ProductUpdateDto productUpdateDto, CancellationToken cancellationToken)
         {
-            var product = await _productService.UpdateAsync(id, productUpdateDto, cancellationToken);
+            Result<ProductDto> result = await _productService.UpdateAsync(id, productUpdateDto, cancellationToken);
 
-            if (product == null) return NotFound();
-            
-            var productDto = await _productService.GetByIdAsync(product.Id, cancellationToken);
+            if (result.IsSuccess) return HandleError<ProductDto>(result);
+
+            var productDto = await _productService.GetByIdAsync(result.Value!.Id, cancellationToken);
 
             return Ok(productDto);
         }
