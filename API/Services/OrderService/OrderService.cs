@@ -247,7 +247,7 @@ namespace API.Services.OrderService
 
         public async Task<Result<OrderDto>> DeleteAsync(int id, CancellationToken cancellationToken)
         {
-            var order = await _orderRepository.DeleteAsync(id, cancellationToken);
+            OrderDto? order = await _orderRepository.GetByIdAsync(id, cancellationToken);
 
             if (order is null)
             {
@@ -255,7 +255,34 @@ namespace API.Services.OrderService
                     ResultErrors.RecordNotFound($"Order Id: {id}"));
             }
 
-            return Result<OrderDto>.Success(order.ToOrderDto());
+            var deletedOrder = await _orderRepository.DeleteAsync(id, cancellationToken);
+
+            if (deletedOrder is null)
+            {
+                return Result<OrderDto>.Failure(
+                    ResultErrors.RecordNotFound($"Order Id: {id}"));
+            }
+
+            if (!deletedOrder.Delivered)
+            {
+                foreach (var orderProduct in deletedOrder.OrderProducts)
+                {
+                    Entities.Stock? stock = await _stockRepository.GetByProductIdWithTrackingAsync(orderProduct.ProductId, cancellationToken);
+
+                    if (stock is null)
+                    {
+                        return Result<OrderDto>.Failure(
+                            ResultErrors.RecordNotFound(
+                                $"Stock for Product Id: {orderProduct.ProductId}"));
+                    }
+
+                    stock.Quantity += orderProduct.Quantity;
+                }
+            }
+
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            return Result<OrderDto>.Success(deletedOrder.ToOrderDto());
         }
 
     }

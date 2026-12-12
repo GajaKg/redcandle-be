@@ -175,11 +175,14 @@ namespace API.Repository
 
         public async Task<Order?> DeleteAsync(int id, CancellationToken cancellationToken)
         {
-            Order? order = order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
+            Order? order = await _context.Orders
+                .Include(o => o.OrderProducts)
+                    .ThenInclude(op => op.Product)
+                .FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
+
             if (order is null) return null;
 
             _context.Orders.Remove(order);
-            await _context.SaveChangesAsync(cancellationToken);
             return order;
         }
 
