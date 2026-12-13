@@ -27,6 +27,7 @@ namespace API.Repository
                 {
                     Id = o.Id,
                     Date = o.Date,
+                    DateDelivery = o.DateDelivery,
                     Paid = o.Paid,
                     Delivered = o.Delivered,
                     Note = o.Note,
@@ -97,6 +98,7 @@ namespace API.Repository
                 {
                     Id = o.Id,
                     Date = o.Date,
+                    DateDelivery = o.DateDelivery,
                     Paid = o.Paid,
                     Delivered = o.Delivered,
                     Note = o.Note,

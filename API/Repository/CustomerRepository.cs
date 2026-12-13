@@ -87,6 +87,7 @@ namespace API.Repository
                     Date = o.Date,
                     Paid = o.Paid,
                     Delivered = o.Delivered,
+                    DateDelivery = o.DateDelivery,
                     Note = o.Note,
                     OrderProducts = o.OrderProducts
                         .Select(op => new OrderProductDto

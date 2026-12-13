@@ -12,6 +12,7 @@ namespace API.Mappers
             {
                 Id = order.Id,
                 Date = order.Date,
+                DateDelivery = order.DateDelivery,
                 Paid = order.Paid,
                 Delivered = order.Delivered,
                 Note = order.Note,
@@ -33,6 +34,7 @@ namespace API.Mappers
         {
             Id = order.Id,
             Date = order.Date,
+            DateDelivery = order.DateDelivery,
             Paid = order.Paid,
             Delivered = order.Delivered,
             Note = order.Note,
@@ -56,6 +58,7 @@ namespace API.Mappers
                 Paid = orderPostDto.Paid,
                 // Date = orderPostDto.Date.UtcDateTime,
                 Delivered = orderPostDto.Delivered,
+                DateDelivery = orderPostDto.DateDelivery,
                 Note = orderPostDto.Note,
                 // OrderProducts = orderPostDto.Products.Select(p => p.FromProductPostDtoToProduct()).ToList()
                 OrderProducts = orderPostDto.OrderProducts.Select(p => new OrderProduct
@@ -91,7 +94,7 @@ namespace API.Mappers
             {
                 CustomerId = dto.CustomerId,
                 // Date = dto.Date.UtcDateTime,
-                DateDelivery = dto.DateDelivery?.UtcDateTime,
+                DateDelivery = dto.DateDelivery,
                 Delivered = dto.Delivered,
                 Paid = dto.Paid,
                 Note = dto.Note,

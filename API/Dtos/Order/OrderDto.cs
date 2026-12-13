@@ -9,6 +9,7 @@ namespace API.Dtos.Order
         public bool Paid { get; init; }
         public bool Delivered { get; init; }
         public DateTime Date { get; init; }
+        public DateTime? DateDelivery { get; init; }
         public string? Note { get; init; }
         public List<OrderProductDto> OrderProducts { get; init; } = [];
         public OrderCustomerDto? Customer { get; init; } = null;
@@ -20,7 +21,7 @@ namespace API.Dtos.Order
         public bool Delivered { get; set; }
         public bool Paid { get; init; }
         // public DateTimeOffset Date { get; init; } = DateTimeOffset.UtcNow;
-        public DateTimeOffset? DateDelivery { get; set; } = default;
+        public DateTime? DateDelivery { get; set; } = default;
         public string? Note { get; init; }
         // public List<OrderProduct> OrderProducts { get; init; } = [];
         public List<ProductOrderPostDto> OrderProducts { get; init; } = [];
