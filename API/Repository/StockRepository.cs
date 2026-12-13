@@ -1,4 +1,5 @@
 using API.Data;
+using API.Dtos.Stock;
 using API.Entities;
 using API.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +15,26 @@ public class StockRepository : IStockRepository
         _context = context;
     }
 
+    public async Task<IEnumerable<StockDto>> GetAllAsync(CancellationToken cancellationToken)
+    {
+        return await _context.Stocks
+            .AsNoTracking()
+            .Include(s => s.Product)
+                .ThenInclude(p => p.Category)
+            .Select(p => new StockDto
+            {
+                Id = p.Id,
+                Quantity = p.Quantity,
+                Reserved = p.Reserved,
+                Product = new Dtos.Product.ProductDto
+                {
+                    Id = p.Product.Id,
+                    Name = p.Product.Name,
+                    CategoryName = p.Product.Category.Name,
+                },
+            })
+            .ToListAsync(cancellationToken);
+    }
     public async Task<Stock> CreateAsync(Stock stock, CancellationToken cancellationToken)
     {
         await _context.Stocks.AddAsync(stock, cancellationToken);

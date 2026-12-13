@@ -16,6 +16,19 @@ namespace API.Controllers
             _stockService = stockService;
         }
 
+        [HttpGet]
+        public async Task<ActionResult> GetAll(CancellationToken cancellationToken)
+        {
+            var result = await _stockService.GetByAllAsync(cancellationToken);
+
+            if (!result.IsSuccess)
+            {
+                return HandleError(result);
+            }
+
+            return Ok(result.Value);
+        }
+
         [HttpGet("{id:int}")]
         public async Task<ActionResult<StockDto>> GetById([FromRoute] int id, CancellationToken cancellationToken)
         {
@@ -50,7 +63,7 @@ namespace API.Controllers
 
             return CreatedAtAction(nameof(GetById), new { id = result.Value!.Id }, result.Value);
         }
-        
+
         [HttpPut("{id:int}")]
         public async Task<ActionResult<StockDto>> Update([FromRoute] int id, [FromBody] StockUpdateDto stockUpdateDto, CancellationToken cancellationToken)
         {

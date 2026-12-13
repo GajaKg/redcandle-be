@@ -18,6 +18,18 @@ public class StockService : IStockService
         _productRepository = productRepository;
     }
 
+    public async Task<Result<IEnumerable<StockDto>>> GetByAllAsync(CancellationToken cancellationToken)
+    {
+        IEnumerable<StockDto> stockList = await _stockRepository.GetAllAsync(cancellationToken);
+
+        if (stockList is null)
+        {
+            return Result<IEnumerable<StockDto>>.Failure(ResultErrors.ServerError());
+        }
+
+        return Result<IEnumerable<StockDto>>.Success(stockList);
+    }
+    
     public async Task<Result<StockDto>> GetByIdAsync(int id, CancellationToken cancellationToken)
     {
         var stock = await _stockRepository.GetByIdAsync(id, cancellationToken);

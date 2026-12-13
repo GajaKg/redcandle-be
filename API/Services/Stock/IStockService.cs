@@ -5,6 +5,7 @@ namespace API.Services.Stock
 {
     public interface IStockService
     {
+        Task<Result<IEnumerable<StockDto>>> GetByAllAsync(CancellationToken cancellationToken);
         Task<Result<StockDto>> GetByIdAsync(int id, CancellationToken cancellationToken);
         Task<Result<StockDto>> GetByProductIdAsync(int productId, CancellationToken cancellationToken);
         Task<Result<StockDto>> CreateAsync(StockPostDto stockPostDto, CancellationToken cancellationToken);

@@ -1,9 +1,11 @@
+using API.Dtos.Stock;
 using API.Entities;
 
 namespace API.Interfaces;
 
 public interface IStockRepository
 {
+    Task<IEnumerable<StockDto>> GetAllAsync(CancellationToken cancellationToken);
     Task<Stock> CreateAsync(Stock stock, CancellationToken cancellationToken);
 
     Task<Stock?> GetByProductIdAsync(int productId, CancellationToken cancellationToken);

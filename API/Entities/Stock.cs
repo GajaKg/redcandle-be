@@ -9,7 +9,7 @@ namespace API.Entities
         public int ProductId { get; set; }
         [Required]
         public int Quantity { get; set; }
-        // public int ReservedQuantity { get; set; }
+        public int Reserved { get; set; }
         public Product Product { get; set; } = null!;
     }
 }

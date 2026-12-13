@@ -10,7 +10,7 @@ public static class StockMapper
         return new StockDto
         {
             Id = stock.Id,
-            ProductId = stock.ProductId,
+            // ProductId = stock.ProductId,
             Quantity = stock.Quantity
         };
     }

@@ -4,8 +4,7 @@ namespace API.Dtos.Product
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
-        public int StockCapacity { get; set; }
-        public int Reserved { get; set; }
+        // public int Reserved { get; set; }
         public string CategoryName { get; set; } = string.Empty;
     }
 }
