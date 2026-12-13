@@ -1,4 +1,5 @@
 using API.Data;
+using API.Dtos.Category;
 using API.Dtos.Stock;
 using API.Entities;
 using API.Interfaces;
@@ -30,7 +31,11 @@ public class StockRepository : IStockRepository
                 {
                     Id = p.Product.Id,
                     Name = p.Product.Name,
-                    CategoryName = p.Product.Category.Name,
+                    Category = new StockCategoryDto
+                    (
+                        p.Product.Category.Id,
+                        p.Product.Category.Name
+                    ),
                 },
             })
             .ToListAsync(cancellationToken);

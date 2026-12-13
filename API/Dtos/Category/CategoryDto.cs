@@ -8,4 +8,9 @@ namespace API.Dtos.Category
         string Name,
         List<ProductDto> Products
    );
+   
+   public sealed record StockCategoryDto (
+        int Id,
+        string Name
+   );
 }

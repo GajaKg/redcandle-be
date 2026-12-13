@@ -10,16 +10,16 @@ namespace API.Mappers
             product => new ProductDto
             {
                 Id = product.Id,
-                Name = product.Name,
-                CategoryName = product.Category.Name
+                Name = product.Name
+                // Category = product.Category
             };
         public static ProductDto ToProductDto(this Product product)
         {
             return new ProductDto
             {
                 Id = product.Id,
-                Name = product.Name,
-                CategoryName = product.Category.Name
+                Name = product.Name
+                //  Category = product.Category
             };
         }
         public static Product ToProductFromPostDto(this ProductPostDto product)
