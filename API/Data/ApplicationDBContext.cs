@@ -62,7 +62,8 @@ namespace API.Data
                 .HasForeignKey<Stock>(s => s.ProductId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // this is not necessary
+            // This guarantees that a product cannot have multiple stock records
+            // even under concurrent requests.
             modelBuilder.Entity<Stock>()
                 .HasIndex(s => s.ProductId)
                 .IsUnique();

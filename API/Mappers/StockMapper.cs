@@ -15,12 +15,12 @@ public static class StockMapper
         };
     }
 
-    public static Stock ToStock(this StockPostDto stockPostDto)
-    {
-        return new Stock
-        {
-            ProductId = stockPostDto.ProductId,
-            Quantity = stockPostDto.Quantity
-        };
-    }
+    // public static Stock ToStock(this StockPostDto stockPostDto)
+    // {
+    //     return new Stock
+    //     {
+    //         ProductId = stockPostDto.ProductId,
+    //         Quantity = stockPostDto.Quantity
+    //     };
+    // }
 }

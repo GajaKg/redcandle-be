@@ -56,6 +56,7 @@ namespace API.Controllers
         public async Task<ActionResult<StockDto>> Create([FromBody] StockPostDto stockPostDto, CancellationToken cancellationToken)
         {
             Result<StockDto>? result = await _stockService.CreateAsync(stockPostDto, cancellationToken);
+            
             if (!result.IsSuccess)
             {
                 return HandleError(result);

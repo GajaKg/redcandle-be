@@ -10,13 +10,19 @@ public class StockService : IStockService
 {
     private readonly IStockRepository _stockRepository;
     private readonly IProductRepository _productRepository;
+    private readonly ICategoryRepository _categoryRepository;
+    private readonly IUnitOfWork _unitOfWork;
 
     public StockService(
         IStockRepository stockRepository,
-        IProductRepository productRepository)
+        ICategoryRepository categoryRepository,
+        IProductRepository productRepository,
+        IUnitOfWork unitOfWork)
     {
         _stockRepository = stockRepository;
         _productRepository = productRepository;
+        _categoryRepository = categoryRepository;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<Result<IEnumerable<StockDto>>> GetByAllAsync(CancellationToken cancellationToken)
@@ -61,29 +67,66 @@ public class StockService : IStockService
 
     public async Task<Result<StockDto>> CreateAsync(StockPostDto stockPostDto, CancellationToken cancellationToken)
     {
-        var productExists = await _productRepository.ProductExistsAsync(stockPostDto.ProductId, cancellationToken);
+        // 1. Validate category
+        var categoryExists = await _categoryRepository.CategoryExistsAsync(
+            stockPostDto.CategoryId,
+            cancellationToken);
 
-        if (!productExists)
+        if (!categoryExists)
         {
             return Result<StockDto>.Failure(
                 ResultErrors.RecordNotFound(
-                    $"Product Id: {stockPostDto.ProductId}"));
+                    $"Category Id: {stockPostDto.CategoryId}"));
         }
 
-        var existingStock = await _stockRepository.GetByProductIdAsync(stockPostDto.ProductId, cancellationToken);
-
-        if (existingStock is not null)
+        // 2. Create Product
+        var product = new API.Entities.Product
         {
-            return Result<StockDto>.Failure(
-                ResultErrors.RecordAlreadyExists(
-                    $"Stock for Product Id: {stockPostDto.ProductId}"));
+            Name = stockPostDto.ProductName.Trim(),
+            CategoryId = stockPostDto.CategoryId
+        };
+
+        await _productRepository.CreateAsync(product, cancellationToken);
+
+        // 3. Create Stock and associate it with the new Product
+        var stock = new API.Entities.Stock
+        {
+            Product = product,
+            Quantity = stockPostDto.Quantity,
+            Reserved = stockPostDto.Reserved
+        };
+
+        await _stockRepository.CreateAsync(stock, cancellationToken);
+
+        // 4. Commit both inserts together
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        // 5. Reload with Product and Category
+        var createdStock = await _stockRepository.GetByIdTrackedAsync(
+            stock.Id,
+            cancellationToken);
+
+        if (createdStock is null)
+        {
+            return Result<StockDto>.Failure(ResultErrors.ServerError());
         }
 
-        var stock = stockPostDto.ToStock();
+         var response = new StockDto
+        {
+            Id = createdStock.Id,
+            Quantity = createdStock.Quantity,
+            Reserved = createdStock.Reserved,
+            Product = new Dtos.Product.ProductDto
+            {
+                Id = createdStock.Product.Id,
+                Name = createdStock.Product.Name,
+                Category = new StockCategoryDto(
+                    createdStock.Product.Category.Id,
+                    createdStock.Product.Category.Name)
+            }
+        };
 
-        var createdStock = await _stockRepository.CreateAsync(stock, cancellationToken);
-
-        return Result<StockDto>.Success(createdStock.ToStockDto());
+        return Result<StockDto>.Success(response);
     }
 
     public async Task<Result<StockDto>> UpdateAsync(int id, StockUpdateDto stockUpdateDto, CancellationToken cancellationToken)
@@ -119,7 +162,7 @@ public class StockService : IStockService
         await _stockRepository.SaveChangesAsync(cancellationToken);
 
         await _stockRepository.LoadCategoryAsync(stock.Product, cancellationToken);
-        
+
         var response = new StockDto
         {
             Id = stock.Id,

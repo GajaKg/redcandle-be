@@ -45,7 +45,7 @@ public class StockRepository : IStockRepository
     {
         await _context.Stocks.AddAsync(stock, cancellationToken);
 
-        await _context.SaveChangesAsync(cancellationToken);
+        // await _context.SaveChangesAsync(cancellationToken);
 
         return stock;
     }

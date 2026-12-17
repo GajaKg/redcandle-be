@@ -36,7 +36,7 @@ namespace API.Repository
         public async Task<Product> CreateAsync(Product product, CancellationToken cancellationToken)
         {
             await _context.Products.AddAsync(product, cancellationToken);
-            await _context.SaveChangesAsync(cancellationToken);
+            // await _context.SaveChangesAsync(cancellationToken);
             return product;
         }
 
