@@ -1,3 +1,4 @@
+using API.Dtos.Category;
 using API.Dtos.Stock;
 using API.Infrastructure.ErrorHandling;
 using API.Interfaces;
@@ -29,7 +30,7 @@ public class StockService : IStockService
 
         return Result<IEnumerable<StockDto>>.Success(stockList);
     }
-    
+
     public async Task<Result<StockDto>> GetByIdAsync(int id, CancellationToken cancellationToken)
     {
         var stock = await _stockRepository.GetByIdAsync(id, cancellationToken);
@@ -87,7 +88,7 @@ public class StockService : IStockService
 
     public async Task<Result<StockDto>> UpdateAsync(int id, StockUpdateDto stockUpdateDto, CancellationToken cancellationToken)
     {
-        var stock = await _stockRepository.GetByIdAsync(id, cancellationToken);
+        var stock = await _stockRepository.GetByIdTrackedAsync(id, cancellationToken);
 
         if (stock is null)
         {
@@ -95,17 +96,46 @@ public class StockService : IStockService
                 ResultErrors.RecordNotFound($"Stock Id: {id}"));
         }
 
-        stock.Quantity = stockUpdateDto.Quantity;
-
-        var updatedStock = await _stockRepository.UpdateAsync(id, stock, cancellationToken);
-
-        if (updatedStock is null)
+        if (stockUpdateDto.Quantity < 0 || stockUpdateDto.Reserved < 0)
         {
             return Result<StockDto>.Failure(
-                ResultErrors.RecordNotFound($"Stock Id: {id}"));
+                ResultErrors.ValidationError("Vrednosti 'na stanju' i 'rezervisano ne smeju biti negativne'"));
         }
 
-        return Result<StockDto>.Success(updatedStock.ToStockDto());
+        if (stockUpdateDto.Product is null)
+        {
+            return Result<StockDto>.Failure(
+                ResultErrors.ServerError());
+        }
+
+        // Update Stock
+        stock.Quantity = stockUpdateDto.Quantity;
+        stock.Reserved = stockUpdateDto.Reserved;
+
+        // Update related Product
+        stock.Product.Name = stockUpdateDto.Product.Name;
+        stock.Product.CategoryId = stockUpdateDto.Product.CategoryId;
+
+        await _stockRepository.SaveChangesAsync(cancellationToken);
+
+        await _stockRepository.LoadCategoryAsync(stock.Product, cancellationToken);
+        
+        var response = new StockDto
+        {
+            Id = stock.Id,
+            Quantity = stock.Quantity,
+            Reserved = stock.Reserved,
+            Product = new Dtos.Product.ProductDto
+            {
+                Id = stock.Product.Id,
+                Name = stock.Product.Name,
+                Category = new StockCategoryDto(
+                    stock.Product.Category.Id,
+                    stock.Product.Category.Name)
+            }
+        };
+
+        return Result<StockDto>.Success(response);
     }
 
     public async Task<Result<StockDto>> DeleteAsync(int id, CancellationToken cancellationToken)

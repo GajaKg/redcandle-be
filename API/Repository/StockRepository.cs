@@ -40,6 +40,7 @@ public class StockRepository : IStockRepository
             })
             .ToListAsync(cancellationToken);
     }
+
     public async Task<Stock> CreateAsync(Stock stock, CancellationToken cancellationToken)
     {
         await _context.Stocks.AddAsync(stock, cancellationToken);
@@ -62,12 +63,18 @@ public class StockRepository : IStockRepository
             .FirstOrDefaultAsync(s => s.ProductId == productId, cancellationToken);
     }
 
-    public async Task<Stock?> GetByIdAsync(
-        int id,
-        CancellationToken cancellationToken)
+    public async Task<Stock?> GetByIdAsync(int id, CancellationToken cancellationToken)
     {
         return await _context.Stocks
             .AsNoTracking()
+            .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
+    }
+
+    public async Task<Stock?> GetByIdTrackedAsync(int id, CancellationToken cancellationToken)
+    {
+        return await _context.Stocks
+            .Include(s => s.Product)
+                .ThenInclude(p => p.Category)
             .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
     }
 
@@ -101,5 +108,18 @@ public class StockRepository : IStockRepository
         await _context.SaveChangesAsync(cancellationToken);
 
         return stock;
+    }
+
+
+    public async Task LoadCategoryAsync(Product product, CancellationToken cancellationToken)
+    {
+        await _context.Entry(product)
+            .Reference(p => p.Category)
+            .LoadAsync(cancellationToken);
+    }
+
+    public async Task SaveChangesAsync(CancellationToken cancellationToken)
+    {
+        await _context.SaveChangesAsync(cancellationToken);
     }
 }

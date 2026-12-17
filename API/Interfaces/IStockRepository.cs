@@ -14,7 +14,13 @@ public interface IStockRepository
 
     Task<Stock?> GetByIdAsync(int id, CancellationToken cancellationToken);
 
+    Task<Stock?> GetByIdTrackedAsync(int id, CancellationToken cancellationToken);
+
     Task<Stock?> UpdateAsync(int id, Stock stock, CancellationToken cancellationToken);
 
     Task<Stock?> DeleteAsync(int id,  CancellationToken cancellationToken);
+
+    Task LoadCategoryAsync(Product product, CancellationToken cancellationToken);
+
+    Task SaveChangesAsync(CancellationToken cancellationToken);
 }
