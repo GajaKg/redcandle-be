@@ -40,20 +40,25 @@ namespace API.Repository
             return product;
         }
 
-        public async Task<Product?> DeleteAsync(int id, CancellationToken cancellationToken)
+        public void Delete(Product product)
         {
-            var product = await _context.Products
-                .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
-
-            if (product is null)
-                return null;
-
             _context.Products.Remove(product);
-
-            await _context.SaveChangesAsync(cancellationToken);
-
-            return product;
         }
+
+        // public async Task<Product?> DeleteAsync(int id, CancellationToken cancellationToken)
+        // {
+        //     var product = await _context.Products
+        //         .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+
+        //     if (product is null)
+        //         return null;
+
+        //     _context.Products.Remove(product);
+
+        //     await _context.SaveChangesAsync(cancellationToken);
+
+        //     return product;
+        // }
 
         public async Task<Product?> UpdateAsync(int id, ProductUpdateDto productUpdateDto, CancellationToken cancellationToken)
         {
@@ -72,6 +77,11 @@ namespace API.Repository
         public async Task<bool> ProductExistsAsync(int id, CancellationToken cancellationToken)
         {
             return await _context.Products.AnyAsync(o => o.Id == id, cancellationToken: cancellationToken);
+        }
+
+        public void DeleteAsync(Product product)
+        {
+            throw new NotImplementedException();
         }
     }
 }

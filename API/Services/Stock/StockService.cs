@@ -111,7 +111,7 @@ public class StockService : IStockService
             return Result<StockDto>.Failure(ResultErrors.ServerError());
         }
 
-         var response = new StockDto
+        var response = new StockDto
         {
             Id = createdStock.Id,
             Quantity = createdStock.Quantity,
@@ -121,8 +121,8 @@ public class StockService : IStockService
                 Id = createdStock.Product.Id,
                 Name = createdStock.Product.Name,
                 Category = new StockCategoryDto(
-                    createdStock.Product.Category.Id,
-                    createdStock.Product.Category.Name)
+                   createdStock.Product.Category.Id,
+                   createdStock.Product.Category.Name)
             }
         };
 
@@ -181,16 +181,30 @@ public class StockService : IStockService
         return Result<StockDto>.Success(response);
     }
 
-    public async Task<Result<StockDto>> DeleteAsync(int id, CancellationToken cancellationToken)
+    public async Task<Result<int>> DeleteAsync(int id, CancellationToken cancellationToken)
     {
-        var deletedStock = await _stockRepository.DeleteAsync(id, cancellationToken);
+        // 1. Load Stock, Product and Category
+        var stock = await _stockRepository.GetByIdTrackedAsync(
+            id, cancellationToken);
 
-        if (deletedStock is null)
+        if (stock is null)
         {
-            return Result<StockDto>.Failure(
+            return Result<int>.Failure(
                 ResultErrors.RecordNotFound($"Stock Id: {id}"));
         }
 
-        return Result<StockDto>.Success(deletedStock.ToStockDto());
+        // 2. Prepare response before deletion
+        var response = stock.ToStockDto();
+
+        // 3. Remove Stock
+        _stockRepository.Delete(stock);
+
+        // 4. Remove associated Product
+        _productRepository.Delete(stock.Product);
+
+        // 5. Commit both deletions
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return Result<int>.Success(response.Id);
     }
 }

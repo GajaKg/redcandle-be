@@ -18,7 +18,7 @@ public interface IStockRepository
 
     Task<Stock?> UpdateAsync(int id, Stock stock, CancellationToken cancellationToken);
 
-    Task<Stock?> DeleteAsync(int id,  CancellationToken cancellationToken);
+    void Delete(Stock stock);
 
     Task LoadCategoryAsync(Product product, CancellationToken cancellationToken);
 

@@ -10,6 +10,6 @@ namespace API.Services.Stock
         Task<Result<StockDto>> GetByProductIdAsync(int productId, CancellationToken cancellationToken);
         Task<Result<StockDto>> CreateAsync(StockPostDto stockPostDto, CancellationToken cancellationToken);
         Task<Result<StockDto>> UpdateAsync(int id, StockUpdateDto stockUpdateDto, CancellationToken cancellationToken);
-        Task<Result<StockDto>> DeleteAsync(int id, CancellationToken cancellationToken);
+        Task<Result<int>> DeleteAsync(int id, CancellationToken cancellationToken);
     }
 }

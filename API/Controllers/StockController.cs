@@ -80,7 +80,7 @@ namespace API.Controllers
         [HttpDelete("{id:int}")]
         public async Task<ActionResult<StockDto>> Delete([FromRoute] int id, CancellationToken cancellationToken)
         {
-            Result<StockDto>? result = await _stockService.DeleteAsync(id, cancellationToken);
+            Result<int>? result = await _stockService.DeleteAsync(id, cancellationToken);
             if (!result.IsSuccess)
             {
                 return HandleError(result);

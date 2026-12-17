@@ -166,19 +166,20 @@ public class ProductService : IProductService
 
     public async Task<Result<ProductDto>> DeleteAsync(int id, CancellationToken cancellationToken)
     {
-        var deletedProduct = await _productRepository.DeleteAsync(
-            id,
-            cancellationToken);
+        throw new NotImplementedException();
+        // var deletedProduct = await _productRepository.Delete(
+        //     id,
+        //     cancellationToken);
 
-        if (deletedProduct is null)
-        {
-            return Result<ProductDto>.Failure(
-                ResultErrors.RecordNotFound(
-                    $"Product Id: {id}"));
-        }
+        // if (deletedProduct is null)
+        // {
+        //     return Result<ProductDto>.Failure(
+        //         ResultErrors.RecordNotFound(
+        //             $"Product Id: {id}"));
+        // }
 
-        return Result<ProductDto>.Success(
-            deletedProduct.ToProductDto());
+        // return Result<ProductDto>.Success(
+        //     deletedProduct.ToProductDto());
     }
 }
 }

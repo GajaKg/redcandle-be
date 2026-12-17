@@ -93,21 +93,9 @@ public class StockRepository : IStockRepository
         return stockEntity;
     }
 
-    public async Task<Stock?> DeleteAsync(int id, CancellationToken cancellationToken)
+    public void Delete(Stock stock)
     {
-        var stock = await _context.Stocks
-            .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
-
-        if (stock is null)
-        {
-            return null;
-        }
-
         _context.Stocks.Remove(stock);
-
-        await _context.SaveChangesAsync(cancellationToken);
-
-        return stock;
     }
 
 
